@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherPulse — Live Weather Dashboard</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body class="weather-clear-day">
+    
+    <div class="bg-gradient-overlay" id="bg-overlay"></div>
+    <canvas id="weather-canvas"></canvas>
+
+    <div class="app-container">
+      
+      <header class="app-header">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 24 24" width="32" height="32">
+            <defs>
+              <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#logo-grad)" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
+          </svg>
+          <span class="brand-name">WeatherPulse</span>
+        </div>
+
+        <div class="search-container">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search for cities..." autocomplete="off" />
+            <button class="clear-search-btn" id="clear-search-btn" style="display: none;">&times;</button>
+          </div>
+          
+          <div class="search-suggestions" id="suggestions-box"></div>
+        </div>
+
+        <div class="header-controls">
+          
+          <button class="control-btn favorites-toggle-btn" id="favorites-toggle-btn" title="View Saved Locations">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span class="favorites-badge" id="favorites-badge">0</span>
+          </button>
+
+          <button class="control-btn location-btn" id="location-btn" title="Use my current location">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M20 12a8 8 0 1 0-16 0 8 8 0 1 0 16 0z"></path>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+            </svg>
+          </button>
+
+          
+          <div class="unit-toggle-group">
+            <button class="unit-btn active" id="unit-c" data-unit="c">°C</button>
+            <button class="unit-btn" id="unit-f" data-unit="f">°F</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="location-status" id="location-status" aria-live="polite"></div>
+
+      
+      <aside class="favorites-drawer" id="favorites-drawer">
+        <div class="drawer-header">
+          <h3>Saved Locations</h3>
+          <button class="close-drawer-btn" id="close-drawer-btn">&times;</button>
+        </div>
+        <div class="drawer-content" id="favorites-list">
+          
+          <div class="empty-favorites-msg">No saved locations yet. Search a city and click the bookmark icon!</div>
+        </div>
+      </aside>
+
+      
+      <main class="dashboard-grid" id="main-dashboard" style="display: none;">
+        
+        <section class="hero-section">
+          <div class="glass-card current-weather-card">
+            <div class="card-header">
+              <div class="location-details">
+                <h1 id="city-name">Loading...</h1>
+                <p id="city-country">Country</p>
+              </div>
+              <button class="favorite-action-btn" id="add-favorite-btn" title="Save Location">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div class="current-weather-body">
+              <div class="weather-visual">
+                <div class="weather-icon-container" id="hero-weather-icon">
+                  
+                </div>
+                <div class="temp-display">
+                  <span class="current-temp" id="hero-temp">--</span>
+                  <span class="temp-unit">°C</span>
+                </div>
+              </div>
+              <div class="weather-text-details">
+                <p class="weather-desc" id="hero-desc">Clear Sky</p>
+                <div class="temp-minmax">
+                  <span>H: <strong id="hero-high">--°</strong></span>
+                  <span class="divider">|</span>
+                  <span>L: <strong id="hero-low">--°</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="current-weather-footer">
+              <span class="last-updated" id="last-updated-time">Last updated: --:--</span>
+            </div>
+          </div>
+        </section>
+
+        
+        <section class="forecast-section">
+          
+          <div class="glass-card hourly-forecast-card">
+            <h2 class="card-title">Hourly Forecast</h2>
+            <div class="hourly-chart-container">
+              
+              <svg id="hourly-chart" class="hourly-chart-svg" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                
+              </svg>
+              <div class="chart-tooltip" id="chart-tooltip" style="opacity: 0;"></div>
+            </div>
+            <div class="hourly-list-scrollable" id="hourly-list">
+              
+            </div>
+          </div>
+
+          
+          <div class="glass-card daily-forecast-card">
+            <h2 class="card-title">7-Day Forecast</h2>
+            <div class="daily-list" id="daily-list">
+              
+            </div>
+          </div>
+        </section>
+
+        
+        <section class="highlights-section">
+          
+          <div class="glass-card highlight-card aqi-card">
+            <div class="highlight-header">
+              <span class="highlight-label">Air Quality Index</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div class="aqi-display">
+              <div class="aqi-score" id="aqi-value">--</div>
+              <div class="aqi-status" id="aqi-status">Good</div>
+            </div>
+            <div class="aqi-gauge-bar">
+              <div class="aqi-gauge-fill" id="aqi-gauge-fill" style="width: 0%;"></div>
+            </div>
+            <p class="aqi-desc" id="aqi-desc">PM2.5 is healthy. Perfect for outdoor activities.</p>
+          </div>
+
+          
+          <div class="glass-card highlight-card wind-card">
+            <div class="highlight-header">
+              <span class="highlight-label">Wind Details</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59-2.41A2 2 0 1 1 14 9H2m15.59-1.41A2 2 0 1 1 18 11H2"></path></svg>
+            </div>
+            <div class="wind-body">
+              <div class="compass">
+                <div class="compass-dial">
+                  <span>N</span><span>E</span><span>S</span><span>W</span>
+                </div>
+                <div class="compass-needle" id="wind-needle"></div>
+              </div>
+              <div class="wind-info">
+                <div class="wind-speed"><span id="wind-val">--</span> <span class="wind-unit">km/h</span></div>
+                <div class="wind-gust">Gusts up to <strong id="wind-gust-val">--</strong> <span class="wind-unit">km/h</span></div>
+                <div class="wind-direction" id="wind-direction-txt">North-East</div>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="glass-card highlight-card sun-card">
+            <div class="highlight-header">
+              <span class="highlight-label">Sunrise & Sunset</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M6.34 17.66l-1.41 1.41M12 20v2M17.66 17.66l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41"></path></svg>
+            </div>
+            <div class="sun-arc-container">
+              <svg class="sun-arc-svg" viewBox="0 0 200 100">
+                <path d="M 10 90 A 90 90 0 0 1 190 90" fill="none" stroke="rgba(255, 255, 255, 0.15)" stroke-width="2" stroke-dasharray="4,4"/>
+                <path id="sun-arc-progress" d="M 10 90 A 90 90 0 0 1 190 90" fill="none" stroke="url(#sun-arc-grad)" stroke-width="3" stroke-dasharray="283" stroke-dashoffset="283"/>
+                <circle id="sun-position-dot" cx="10" cy="90" r="6" fill="#f59e0b" filter="drop-shadow(0px 0px 4px #f59e0b)"/>
+                <line x1="10" y1="90" x2="190" y2="90" stroke="rgba(255, 255, 255, 0.2)" stroke-width="1"/>
+                <defs>
+                  <linearGradient id="sun-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#f59e0b" />
+                    <stop offset="100%" stop-color="#ef4444" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="sun-times">
+              <div class="sun-time-block">
+                <span class="sub-label">Sunrise</span>
+                <span class="time-val" id="sunrise-time">--:--</span>
+              </div>
+              <div class="sun-time-block text-right">
+                <span class="sub-label">Sunset</span>
+                <span class="time-val" id="sunset-time">--:--</span>
+              </div>
+            </div>
+            <p class="sun-countdown" id="sun-countdown-txt">Loading sun position...</p>
+          </div>
+
+          
+          <div class="glass-card highlight-card humidity-card">
+            <div class="highlight-header">
+              <span class="highlight-label">Humidity</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+            </div>
+            <div class="gauge-container">
+              <svg class="circular-gauge" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="transparent"/>
+                <circle id="humidity-gauge-fill" cx="50" cy="50" r="40" stroke="#38bdf8" stroke-width="8" fill="transparent"
+                        stroke-dasharray="251.2" stroke-dashoffset="251.2" transform="rotate(-90 50 50)"/>
+                <text x="50" y="55" class="gauge-text" id="humidity-val">--%</text>
+              </svg>
+            </div>
+            <p class="humidity-desc" id="humidity-desc">The dew point is --°C right now.</p>
+          </div>
+
+          
+          <div class="glass-card highlight-card uv-card">
+            <div class="highlight-header">
+              <span class="highlight-label">UV Index</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </div>
+            <div class="uv-body">
+              <span class="uv-score" id="uv-val">--</span>
+              <span class="uv-level" id="uv-level">Low</span>
+            </div>
+            <div class="uv-progress-dots" id="uv-dots">
+              <span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span><span class="uv-dot"></span>
+            </div>
+            <p class="uv-desc" id="uv-desc">No protection required. You can safely enjoy outdoors.</p>
+          </div>
+
+          
+          <div class="glass-card highlight-card precip-card">
+            <div class="highlight-header">
+              <span class="highlight-label">Precipitation</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 17.58A5 5 0 0 0 18 8h-1.26A8 8 0 1 0 4 16.25M8 16v6M12 16v6M16 16v6"></path></svg>
+            </div>
+            <div class="precip-body">
+              <div class="precip-val" id="precip-val">-- mm</div>
+              <div class="precip-label">in last 24h</div>
+            </div>
+            <p class="precip-desc" id="precip-desc">No rain expected in the next few hours.</p>
+          </div>
+        </section>
+      </main>
+
+      
+      <div class="welcome-screen" id="welcome-screen">
+        <div class="welcome-card">
+          <div class="welcome-icon">
+            
+            <svg viewBox="0 0 100 100" width="120" height="120">
+              <circle cx="50" cy="50" r="30" fill="url(#sun-gradient)" />
+              <path d="M 30 70 Q 35 60 50 60 Q 65 60 70 70 Z" fill="#ffffff" opacity="0.8"/>
+              <path d="M 40 75 Q 45 68 55 68 Q 65 68 70 75 Z" fill="#e0f2fe"/>
+              <defs>
+                <linearGradient id="sun-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1>Explore Global Weather</h1>
+          <p>Search for a city above, or pick one of these popular locations to get started:</p>
+          <div class="suggested-cities-grid">
+            <button class="suggested-city-btn" data-city="New York">New York</button>
+            <button class="suggested-city-btn" data-city="London">London</button>
+            <button class="suggested-city-btn" data-city="Tokyo">Tokyo</button>
+            <button class="suggested-city-btn" data-city="Sydney">Sydney</button>
+            <button class="suggested-city-btn" data-city="Cairo">Cairo</button>
+            <button class="suggested-city-btn" data-city="Paris">Paris</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
